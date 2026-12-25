@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design your tee · TRANCZ</title>
+<meta name="description" content="Upload your logo and fabric and see your round neck or polo t-shirt before you order. TRANCZ Fashion – custom apparel manufacturing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;700&family=Anton&family=Pacifico&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f4f2; --card: #ffffff; --ink: #161616; --muted: #6f6f6f; --line: #e6e4df;
+    --accent: #f47c48; --accent-ink: #ffffff; --stage: #ecebe7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Poppins", system-ui, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; letter-spacing: .32em; font-size: 15px; }
+  .top .ttl { color: var(--muted); font-size: 13px; }
+  .top .sp { flex: 1; }
+  .btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 13.5px; font-weight: 500; }
+  .btn:hover { border-color: #cfccc5; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn.sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; max-width: 1200px; margin: 16px auto; padding: 0 16px; }
+  .stage { background: var(--stage); border-radius: 16px; position: relative; display: flex; align-items: center; justify-content: center; padding: 18px; min-height: 420px; }
+  .seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; color: var(--muted); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .stage .seg { position: absolute; top: 14px; left: 14px; z-index: 2; }
+  .stage .seg.side { left: auto; right: 14px; }
+  canvas#c { width: 100%; max-width: 560px; height: auto; touch-action: none; display: block; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; align-self: start; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .tabs button { border: 0; background: none; padding: 8px 4px; border-radius: 9px; cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .sec { display: none; } .sec.on { display: block; }
+  h4 { margin: 4px 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .sw { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .sw button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); cursor: pointer; padding: 0; position: relative; }
+  .sw button.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sw label.pick { width: 30px; height: 30px; border-radius: 50%; border: 1px dashed #b9b6ae; display: grid; place-items: center; cursor: pointer; font-size: 16px; color: var(--muted); position: relative; overflow: hidden; }
+  .sw label.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .drop { border: 1.5px dashed #cfccc5; border-radius: 12px; padding: 16px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; display: block; margin-bottom: 12px; }
+  .drop:hover { border-color: var(--accent); color: var(--ink); }
+  .drop input { display: none; }
+  .hint { font-size: 12px; color: var(--muted); margin: 4px 0 10px; }
+  .field { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fff; }
+  .lbl { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .sel { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; display: none; }
+  .sel.on { display: block; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 6px 0 10px; }
+  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .thumbs img { width: 54px; height: 54px; object-fit: contain; background: #f3f2ef; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; }
+  .thumbs img.on { outline: 2px solid var(--accent); }
+  .foot { display: flex; gap: 8px; margin-top: 14px; }
+  .foot .btn { flex: 1; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal.on { display: flex; }
+  .modal .box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 420px; }
+  .modal .box h3 { margin: 0 0 4px; } .modal .grid { display: grid; gap: 10px; margin: 12px 0; }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
+  .toast.on { opacity: 1; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; margin-top: 10px; }
+    .stage { min-height: 0; padding: 58px 8px 8px; }
+    .top .ttl { display: none; }
+  }
+
+  /* ---- trancz.com look (25-12): cream / black / nude, Outfit + Playfair Display, sharp corners, uppercase labels ---- */
+  :root {
+    --bg: #FAF7F2; --card: #FFFFFF; --ink: #111111; --muted: #888880; --line: #E2DDD7;
+    --accent: #111111; --accent-ink: #FFFFFF; --stage: #F2EDE6; --nude: #B89A74; --nude2: #CEAF88; --body: #3A3A3A;
+    --serif: 'Playfair Display', serif; --sans: 'Outfit', system-ui, sans-serif; --tr: all .3s cubic-bezier(.4,0,.2,1);
+  }
+  html, body { font-family: var(--sans); color: var(--body); }
+  .top { height: 64px; padding: 0 5%; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--line); gap: 2rem; }
+  .top .logo img { height: 29px; width: auto; display: block; }
+  .nav { display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+  .nav a { color: var(--body); text-decoration: none; font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; position: relative; }
+  .nav a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--nude); transition: var(--tr); }
+  .nav a:hover::after, .nav a.current::after { width: 100%; }
+  .hero { max-width: 1200px; margin: 28px auto 6px; padding: 0 16px; }
+  .hero .tag { display: inline-block; color: var(--nude); font-size: .68rem; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; margin-bottom: .5rem; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(1.8rem, 3.5vw, 2.6rem); color: var(--ink); font-weight: 700; line-height: 1.2; margin: 0 0 .4rem; }
+  .hero h1 em { color: var(--nude); font-style: italic; }
+  .hero p { color: var(--muted); margin: 0; font-size: .95rem; }
+  .btn { border-radius: 0; border: 1px solid var(--ink); background: transparent; color: var(--ink); font-family: var(--sans); font-size: .72rem; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; padding: .7rem 1.4rem; transition: var(--tr); }
+  .btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.primary:hover { background: var(--nude); border-color: var(--nude); color: var(--ink); }
+  .btn.sm { border-radius: 0; padding: .45rem .8rem; font-size: .66rem; }
+  .stage, .panel, .modal .box { border-radius: 0; }
+  .panel { border-color: var(--line); padding: 18px; }
+  .seg { border-radius: 0; border-color: var(--line); padding: 2px; }
+  .seg button { border-radius: 0; font-size: .7rem; letter-spacing: 1.2px; text-transform: uppercase; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .tabs { border-radius: 0; background: var(--bg); border: 1px solid var(--line); }
+  .tabs button { border-radius: 0; font-size: .7rem; letter-spacing: 1.2px; text-transform: uppercase; }
+  .tabs button.on { background: var(--ink); color: #fff; box-shadow: none; }
+  h4, .lbl { font-size: .68rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500; }
+  .sw button.on, .thumbs img.on { outline: 2px solid var(--nude); }
+  .drop { border-radius: 0; border-color: var(--line); background: var(--bg); }
+  .drop:hover { border-color: var(--nude); }
+  .field { border-radius: 0; border-color: var(--line); font-family: var(--sans); }
+  .field:focus { outline: none; border-color: var(--nude); }
+  input[type=range] { accent-color: var(--nude); }
+  .thumbs img { border-radius: 0; background: var(--bg); }
+  .toast { border-radius: 0; }
+  .modal .box h3 { font-family: var(--serif); color: var(--ink); font-size: 1.5rem; }
+  .nav a, .top .btn { white-space: nowrap; }
+  @media (max-width: 1240px) { .nav { gap: 1.3rem; } .nav a { font-size: .72rem; letter-spacing: 1.2px; } }
+  @media (max-width: 1080px) { .nav { display: none; } }
+  @media (max-width: 860px) { .top { gap: 8px; padding: 0 12px; height: 56px; } .top .logo img { height: 22px; } .top .btn { padding: .5rem .7rem; font-size: .62rem; letter-spacing: 1px; } .hero { margin-top: 16px; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="logo" href="../index.html" aria-label="Trancz Fashion – Home"><img src="../logo.png" alt="Trancz Fashion"></a>
+    <span class="sp"></span>
+    <ul class="nav">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../services.html">Services</a></li>
+      <li><a href="../corporate.html">Corporate Gifting</a></li>
+      <li><a href="../gallery.html">Gallery</a></li>
+      <li><a href="../contact.html">Contact Us</a></li>
+      <li><a class="current" href="#">Design Your Tee</a></li>
+    </ul>
+    <button class="btn" id="dl">Download</button>
+    <button class="btn primary" id="quote">Get quote</button>
+  </div>
+
+  <div class="hero">
+    <span class="tag">Custom apparel · Try it live</span>
+    <h1>Design <em>your tee</em></h1>
+    <p>Pick a colour, upload your fabric or logo, add text – see your round neck or polo before you order.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="stage">
+      <div class="seg" id="style"><button data-v="tee" class="on">Round neck</button><button data-v="polo">Polo</button></div>
+      <div class="seg side" id="side"><button data-v="front" class="on">Front</button><button data-v="back">Back</button></div>
+      <canvas id="c" width="1199" height="1312" aria-label="T-shirt preview"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" id="tabs"><button data-t="colors" class="on">Colours</button><button data-t="fabric">Fabric</button><button data-t="logo">Logo</button><button data-t="text">Text</button></div>
+
+      <div class="sec on" id="sec-colors">
+        <h4>Body colour</h4><div class="sw" id="sw-body"></div>
+        <h4 id="rib-h">Neck rib colour</h4><div class="sw" id="sw-rib"></div>
+      </div>
+
+      <div class="sec" id="sec-fabric">
+        <label class="drop">Upload your fabric photo<br><small>flat, straight, good light</small><input type="file" accept="image/*" id="fab-in"></label>
+        <div id="fab-ctl" style="display:none">
+          <span class="lbl">Fabric size</span><input type="range" id="fab-scale" min="10" max="200" value="60">
+          <label class="chk"><input type="checkbox" id="fab-rib"> Use this fabric on collar / rib too</label>
+          <button class="btn sm" id="fab-clear">Remove fabric</button>
+        </div>
+        <div class="hint">The fabric fills the body. Colours on the Colours tab are used again when you remove it.</div>
+      </div>
+
+      <div class="sec" id="sec-logo">
+        <label class="drop">Upload logo (PNG is best)<input type="file" accept="image/*" id="logo-in"></label>
+        <label class="chk"><input type="checkbox" id="logo-bg" checked> Remove white background</label>
+        <div class="hint">Drag the logo on the tee to move it. Drag its corner to resize.</div>
+      </div>
+
+      <div class="sec" id="sec-text">
+        <span class="lbl">Text</span><input class="field" id="txt-in" placeholder="Your text" maxlength="40">
+        <div class="row" style="margin-top:10px">
+          <select class="field" id="txt-font" style="flex:1"><option value="Outfit">Clean</option><option value="Anton">Bold</option><option value="Bebas Neue">Tall</option><option value="Pacifico">Script</option></select>
+          <input type="color" id="txt-col" value="#111111" style="width:44px;height:40px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff">
+        </div>
+        <button class="btn primary sm" id="txt-add">Add text</button>
+      </div>
+
+      <div class="sel" id="sel">
+        <h4>Selected</h4>
+        <span class="lbl">Size</span><input type="range" id="sel-size" min="5" max="100" value="30">
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" data-a="rl">↺ 15°</button><button class="btn sm" data-a="rr">↻ 15°</button>
+          <button class="btn sm" data-a="center">Centre</button><button class="btn sm" data-a="up">↑ Up</button><button class="btn sm" data-a="down">↓ Down</button>
+          <button class="btn sm" data-a="del">Delete</button>
+        </div>
+      </div>
+
+      <div class="foot"><button class="btn" id="reset">Start over</button><button class="btn primary" id="quote2">Get quote</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="qm"><div class="box">
+    <h3>Get a quote</h3><div class="hint">We'll reply on WhatsApp. Your design image downloads too – attach it in the chat.</div>
+    <div class="grid">
+      <input class="field" id="q-name" placeholder="Your name">
+      <input class="field" id="q-co" placeholder="Company / brand">
+      <input class="field" id="q-qty" placeholder="Quantity (pcs)" inputmode="numeric">
+      <input class="field" id="q-note" placeholder="Anything else (sizes, deadline…)">
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="q-cancel">Cancel</button><button class="btn primary" id="q-send">Send on WhatsApp</button></div>
+  </div></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const W = 1199, H = 1312, S = 2, WA = '918097283931';   // S: the canvas and images are drawn at 2x for clean edges
+  const $ = (s) => document.querySelector(s);
+  const cv = $('#c'), ctx = cv.getContext('2d'); cv.width = W * S; cv.height = H * S;
+  const COLS = ['#ffffff', '#f3ecdc', '#161616', '#5b5e62', '#9aa0a6', '#1f2a5c', '#2456d6', '#6ec1f0', '#0f6b3e', '#7bb661', '#c81e2b', '#7a1630', '#f47c48', '#f2c230', '#e85a9b', '#6a3fb5'];
+  const st = { style: 'tee', side: 'front', body: '#ffffff', rib: '#ffffff', fabric: null, fabScale: 0.6, fabRib: false, sides: { front: [], back: [] }, sel: -1 };
+  Object.defineProperty(st, 'items', { get: () => st.sides[st.side] });   // logos / text of the side on screen
+  const IMG = {}, IMGV = '20261218f';   // bump when the garment images change, so browsers don't keep old ones
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  async function assets(style) {   // style = 'tee' | 'polo' | 'tee_back' | 'polo_back'
+    if (IMG[style]) return IMG[style];
+    const [body, rib, shade, hi] = await Promise.all(['body.png', 'rib.png', 'shade.jpg', 'hi.jpg'].map((f) => load(`img/${style}_${f}?v=${IMGV}`)));
+    const all = off(W * S, H * S); const ag = all.getContext('2d'); ag.drawImage(body, 0, 0); ag.drawImage(rib, 0, 0);   // the whole garment
+    return (IMG[style] = { body, rib, shade, hi, all });
+  }
+  // print area: logos and text stay on the body (they are clipped to it anyway)
+  const PRINT = { tee: { x: 330, y: 200, w: 540, h: 900 }, polo: { x: 330, y: 260, w: 540, h: 840 }, tee_back: { x: 330, y: 150, w: 540, h: 950 }, polo_back: { x: 330, y: 170, w: 540, h: 930 } };
+  const key = (side = st.side) => st.style + (side === 'back' ? '_back' : '');
+
+  const off = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const layer = off(W * S, H * S), tmp = off(W * S, H * S);
+  function fill(g, paint, mask) {
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W * S, H * S); g.globalCompositeOperation = 'source-over';
+    g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = paint; g.fillRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0); g.restore();
+  }
+  function fabricPaint() {
+    const f = st.fabric; if (!f) return null;
+    const s = st.fabScale, w = Math.max(20, f.width * s), h = Math.max(20, f.height * s);
+    const t = off(Math.round(w), Math.round(h)); t.getContext('2d').drawImage(f, 0, 0, t.width, t.height);
+    return ctx.createPattern(t, 'repeat');
+  }
+
+  async function render() { return paint(ctx, st.side, !render.clean); }
+  // draws one side of the tee on a canvas (the preview, or the download image)
+  async function paint(ctx, side, showSel) {
+    const a = await assets(key(side)), items = st.sides[side];
+    const g = layer.getContext('2d'), tg = tmp.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W * S, H * S);
+    const pat = fabricPaint();
+    // body
+    fill(tg, pat || st.body, a.body); ctx.drawImage(tmp, 0, 0);
+    // rib / collar
+    fill(tg, (st.fabRib && pat) || st.rib, a.rib); ctx.drawImage(tmp, 0, 0);
+    // logos + text, kept inside the garment
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W * S, H * S);
+    g.setTransform(S, 0, 0, S, 0, 0); items.forEach((it) => drawItem(g, it)); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.save(); g.globalCompositeOperation = 'destination-in'; g.drawImage(a.all, 0, 0); g.restore();
+    ctx.drawImage(layer, 0, 0);
+    // folds and light from the photo
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(a.shade, 0, 0);
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.35; ctx.drawImage(a.hi, 0, 0); ctx.restore();
+    // keep only the garment (the shade image is white outside it)
+    ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(a.all, 0, 0); ctx.restore();
+    // selection box (screen only)
+    if (showSel && side === st.side && st.sel >= 0 && items[st.sel]) { ctx.setTransform(S, 0, 0, S, 0, 0); drawSel(items[st.sel]); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+  }
+
+  function itemSize(it) {
+    if (it.type === 'img') return { w: it.w, h: it.w * it.img.height / it.img.width };
+    ctx.save(); ctx.font = `${it.size}px "${it.font}"`; const w = ctx.measureText(it.text).width; ctx.restore();
+    return { w, h: it.size * 1.15 };
+  }
+  function drawItem(g, it) {
+    const { w, h } = itemSize(it);
+    g.save(); g.translate(it.x, it.y); g.rotate(it.rot * Math.PI / 180);
+    if (it.type === 'img') g.drawImage(it.img, -w / 2, -h / 2, w, h);
+    else { g.font = `${it.size}px "${it.font}"`; g.fillStyle = it.color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.text, 0, 0); }
+    g.restore();
+  }
+  function drawSel(it) {
+    const { w, h } = itemSize(it);
+    ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot * Math.PI / 180);
+    ctx.strokeStyle = '#B89A74'; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.strokeRect(-w / 2 - 10, -h / 2 - 10, w + 20, h + 20);
+    ctx.setLineDash([]); ctx.fillStyle = '#B89A74'; ctx.beginPath(); ctx.arc(w / 2 + 10, h / 2 + 10, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- pointer: select, drag, resize from the corner ----------
+  const toCanvas = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  const local = (it, p) => { const a = -it.rot * Math.PI / 180, dx = p.x - it.x, dy = p.y - it.y; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; };
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => {
+    const p = toCanvas(e);
+    if (st.sel >= 0) {
+      const it = st.items[st.sel], { w, h } = itemSize(it), l = local(it, p);
+      if (Math.hypot(l.x - (w / 2 + 10), l.y - (h / 2 + 10)) < 40) { drag = { mode: 'size', it, d0: Math.hypot(l.x, l.y), w0: it.type === 'img' ? it.w : it.size }; cv.setPointerCapture(e.pointerId); return; }
+    }
+    let hit = -1;
+    for (let i = st.items.length - 1; i >= 0; i--) { const it = st.items[i], { w, h } = itemSize(it), l = local(it, p); if (Math.abs(l.x) <= w / 2 + 12 && Math.abs(l.y) <= h / 2 + 12) { hit = i; break; } }
+    st.sel = hit; syncSel(); render();
+    if (hit >= 0) { const it = st.items[hit]; drag = { mode: 'move', it, dx: p.x - it.x, dy: p.y - it.y }; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return; const p = toCanvas(e), it = drag.it;
+    if (drag.mode === 'move') { it.x = p.x - drag.dx; it.y = p.y - drag.dy; }
+    else { const l = local(it, p), k = Math.max(0.1, Math.hypot(l.x, l.y) / drag.d0); if (it.type === 'img') it.w = Math.min(900, Math.max(30, drag.w0 * k)); else it.size = Math.min(260, Math.max(14, drag.w0 * k)); syncSel(); }
+    render();
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  // ---------- panel ----------
+  function swatches(el, key) {
+    el.innerHTML = '';
+    COLS.forEach((c) => { const b = document.createElement('button'); b.style.background = c; b.title = c; if (st[key] === c) b.className = 'on';
+      b.onclick = () => { st[key] = c; swatches(el, key); render(); }; el.appendChild(b); });
+    const l = document.createElement('label'); l.className = 'pick'; l.title = 'Any colour'; l.innerHTML = '+<input type="color">';
+    l.querySelector('input').oninput = (e) => { st[key] = e.target.value; swatches(el, key); render(); }; el.appendChild(l);
+  }
+  const refreshSw = () => { swatches($('#sw-body'), 'body'); swatches($('#sw-rib'), 'rib'); $('#rib-h').textContent = st.style === 'polo' ? 'Collar & cuff colour' : 'Neck rib colour'; };
+
+  document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.sec').forEach((s) => s.classList.toggle('on', s.id === 'sec-' + b.dataset.t));
+  });
+  document.querySelectorAll('#style button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('#style button').forEach((x) => x.classList.toggle('on', x === b));
+    st.style = b.dataset.v; refreshSw(); render(); assets(key('back'));
+  });
+  document.querySelectorAll('#side button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('#side button').forEach((x) => x.classList.toggle('on', x === b));
+    st.side = b.dataset.v; st.sel = -1; syncSel(); render();
+  });
+
+  const readImg = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => load(r.result).then(ok, no); r.onerror = no; r.readAsDataURL(file); });
+  // white / near-white background taken out from the edges inwards (simple logos on white)
+  function cutWhite(img) {
+    const max = 1400, s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = off(Math.round(img.width * s), Math.round(img.height * s)), g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height), px = d.data, w = c.width, h = c.height, seen = new Uint8Array(w * h), q = [];
+    const white = (i) => px[i * 4 + 3] > 0 && px[i * 4] > 232 && px[i * 4 + 1] > 232 && px[i * 4 + 2] > 232;
+    for (let x = 0; x < w; x++) { q.push(x, (h - 1) * w + x); } for (let y = 0; y < h; y++) { q.push(y * w, y * w + w - 1); }
+    while (q.length) { const i = q.pop(); if (seen[i] || !white(i)) continue; seen[i] = 1; px[i * 4 + 3] = 0; const x = i % w, y = (i / w) | 0;
+      if (x > 0) q.push(i - 1); if (x < w - 1) q.push(i + 1); if (y > 0) q.push(i - w); if (y < h - 1) q.push(i + w); }
+    g.putImageData(d, 0, 0); return c;
+  }
+  $('#logo-in').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      let img = await readImg(f); if ($('#logo-bg').checked) img = cutWhite(img);
+      const P = PRINT[key()];
+      st.items.push({ type: 'img', img, x: P.x + P.w / 2, y: P.y + (st.side === 'back' ? 260 : 230), w: st.side === 'back' ? 420 : 300, rot: 0 }); st.sel = st.items.length - 1; syncSel(); render();
+    } catch { toast('Could not read that image'); }
+  };
+  $('#txt-add').onclick = () => {
+    const t = $('#txt-in').value.trim(); if (!t) return toast('Type the text first');
+    const P = PRINT[key()];
+    st.items.push({ type: 'txt', text: t, font: $('#txt-font').value, color: $('#txt-col').value, size: 70, x: P.x + P.w / 2, y: P.y + 420, rot: 0 });
+    st.sel = st.items.length - 1; $('#txt-in').value = ''; syncSel(); document.fonts.ready.then(render);
+  };
+  $('#fab-in').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { st.fabric = await readImg(f); $('#fab-ctl').style.display = ''; render(); } catch { toast('Could not read that image'); }
+  };
+  $('#fab-scale').oninput = (e) => { st.fabScale = e.target.value / 100; render(); };
+  $('#fab-rib').onchange = (e) => { st.fabRib = e.target.checked; render(); };
+  $('#fab-clear').onclick = () => { st.fabric = null; $('#fab-ctl').style.display = 'none'; render(); };
+
+  function syncSel() {
+    const it = st.items[st.sel]; $('#sel').classList.toggle('on', !!it); if (!it) return;
+    $('#sel-size').value = it.type === 'img' ? Math.round(it.w / 9) : Math.round(it.size / 2.6);
+  }
+  $('#sel-size').oninput = (e) => { const it = st.items[st.sel]; if (!it) return; if (it.type === 'img') it.w = e.target.value * 9; else it.size = e.target.value * 2.6; render(); };
+  document.querySelectorAll('#sel [data-a]').forEach((b) => b.onclick = () => {
+    const i = st.sel, it = st.items[i]; if (!it) return; const P = PRINT[key()];
+    if (b.dataset.a === 'rl') it.rot -= 15; if (b.dataset.a === 'rr') it.rot += 15;
+    if (b.dataset.a === 'center') it.x = P.x + P.w / 2;
+    if (b.dataset.a === 'up') it.y -= 25;      // moves it on the tee (drag works too)
+    if (b.dataset.a === 'down') it.y += 25;
+    if (b.dataset.a === 'del') { st.items.splice(i, 1); st.sel = -1; syncSel(); }
+    render();
+  });
+  $('#reset').onclick = () => { Object.assign(st, { body: '#ffffff', rib: '#ffffff', fabric: null, sel: -1 }); st.sides = { front: [], back: [] }; $('#fab-ctl').style.display = 'none'; refreshSw(); syncSel(); render(); };
+
+  // ---------- download + quote ----------
+  async function snapshot() {   // front and back side by side
+    const out = off(W * 2 + 60, H + 80), g = out.getContext('2d'), one = off(W * S, H * S), og = one.getContext('2d');
+    g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, out.width, out.height);
+    for (const [i, side] of [[0, 'front'], [1, 'back']]) {
+      await paint(og, side, false); g.drawImage(one, 20 + i * (W + 20), 20, W, H);
+      g.fillStyle = '#8a8a8a'; g.font = '500 30px Outfit'; g.textAlign = 'center'; g.fillText(side === 'front' ? 'FRONT' : 'BACK', 20 + i * (W + 20) + W / 2, H + 55);
+    }
+    g.fillStyle = '#9a9a9a'; g.font = '600 28px "Playfair Display"'; g.textAlign = 'right'; g.fillText('TRANCZ', out.width - 30, out.height - 25);
+    return out.toDataURL('image/png');
+  }
+  async function download() { const a = document.createElement('a'); a.href = await snapshot(); a.download = `trancz-${st.style === 'polo' ? 'polo' : 'round-neck'}-design.png`; a.click(); }
+  $('#dl').onclick = download;
+  const openQ = () => $('#qm').classList.add('on');
+  $('#quote').onclick = openQ; $('#quote2').onclick = openQ; $('#q-cancel').onclick = () => $('#qm').classList.remove('on');
+  $('#q-send').onclick = async () => {
+    const v = (id) => $(id).value.trim();
+    if (!v('#q-name')) return toast('Please add your name');
+    await download();
+    const msg = [`Hi TRANCZ, I'd like a quote.`, `Style: ${st.style === 'polo' ? 'Polo' : 'Round neck'} t-shirt`,
+      st.fabric ? 'Fabric: my own fabric (photo shared)' : `Body colour: ${st.body}`, `${st.style === 'polo' ? 'Collar & cuff' : 'Neck rib'} colour: ${st.fabRib && st.fabric ? 'same fabric' : st.rib}`,
+      `Logos / text: front ${st.sides.front.length || 'none'}, back ${st.sides.back.length || 'none'}`, `Name: ${v('#q-name')}`, v('#q-co') && `Company: ${v('#q-co')}`, v('#q-qty') && `Quantity: ${v('#q-qty')} pcs`, v('#q-note') && `Note: ${v('#q-note')}`,
+      '(Design image attached)'].filter(Boolean).join('\n');
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank');
+    $('#qm').classList.remove('on');
+  };
+  let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+
+  refreshSw(); render(); ['tee_back', 'polo', 'polo_back'].forEach((k) => assets(k).catch(() => {}));
+})();
+</script>
+</body>
+</html>
