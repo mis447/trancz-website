@@ -145,6 +145,30 @@
     .panel { max-height: 100%; overflow-y: auto; }
   }
   @media (max-width: 860px) { .hero { margin-top: 12px; } }
+
+
+  /* ---- after the first edit, the next edit asks the visitor's details in a popup (Sales lead, migrations 536 / 539) ---- */
+  .lead { position: fixed; inset: 0; z-index: 1100; background: rgba(17,17,17,.45); display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+  .lead.on { display: flex; }
+  .lead .box { position: relative; background: #fff; border: 1px solid var(--line); width: 100%; max-width: 520px; padding: 26px 26px 22px; margin: auto; box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+  .lead .x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; padding: 6px; }
+  .lead .tag { display: inline-block; color: var(--nude); font-size: .68rem; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; margin-bottom: .35rem; }
+  .lead h3 { font-family: var(--serif); color: var(--ink); font-size: 1.6rem; margin: 0 0 .3rem; font-weight: 700; }
+  .lead h3 em { color: var(--nude); font-style: italic; }
+  .lead p.sub { color: var(--muted); font-size: .88rem; margin: 0 0 14px; }
+  .lead .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .lead label { display: block; margin-bottom: 10px; }
+  .lead label > span { display: block; font-size: .66rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500; margin-bottom: 4px; }
+  .lead label > span i { color: var(--nude); font-style: normal; }
+  .lead textarea.field { min-height: 70px; resize: vertical; }
+  .lead .cap { display: flex; align-items: center; gap: 10px; }
+  .lead .cap b { font-family: var(--serif); font-size: 1.05rem; color: var(--ink); white-space: nowrap; }
+  .lead .cap .field { max-width: 110px; }
+  .lead .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .lead .err { color: #b4232a; font-size: .82rem; min-height: 1.1em; margin: 2px 0 8px; }
+  .lead .btn.primary { width: 100%; padding: .85rem 1rem; }
+  .lead small { display: block; color: var(--muted); font-size: .72rem; margin-top: 10px; text-align: center; }
+  @media (max-width: 480px) { .lead .g2 { grid-template-columns: 1fr; } .lead .box { padding: 22px 16px 18px; } }
 </style>
 </head>
 <body>
@@ -162,6 +186,33 @@
     </ul>
     <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
   </nav>
+
+
+
+
+  <div class="lead" id="lead" role="dialog" aria-modal="true" aria-labelledby="ld-h">
+    <form class="box" id="ld-form" novalidate>
+      <button type="button" class="x" id="ld-x" aria-label="Close">×</button>
+      <span class="tag">Keep designing</span>
+      <h3 id="ld-h">Tell us <em>about you</em></h3>
+      <p class="sub">Share your details to continue. We'll help you with fabric, printing and pricing on WhatsApp.</p>
+      <div class="g2">
+        <label><span>First name <i>*</i></span><input class="field" id="ld-first" autocomplete="given-name" maxlength="40"></label>
+        <label><span>Last name</span><input class="field" id="ld-last" autocomplete="family-name" maxlength="40"></label>
+      </div>
+      <div class="g2">
+        <label><span>Phone / WhatsApp <i>*</i></span><input class="field" id="ld-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile"></label>
+        <label><span>Email</span><input class="field" id="ld-email" type="email" autocomplete="email" maxlength="120"></label>
+      </div>
+      <label><span>Brand / company</span><input class="field" id="ld-brand" autocomplete="organization" maxlength="120"></label>
+      <label><span>Your message</span><textarea class="field" id="ld-msg" maxlength="2000" placeholder="Quantity, fabric, timeline…"></textarea></label>
+      <label class="hp" aria-hidden="true">Website <input id="ld-hp" tabindex="-1" autocomplete="off"></label>
+      <label><span>Quick check <i>*</i></span><span class="cap"><b id="ld-q">3 + 4 = ?</b><input class="field" id="ld-cap" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Answer"></span></label>
+      <div class="err" id="ld-err"></div>
+      <button class="btn primary" type="submit" id="ld-go">Continue designing</button>
+      <small>We only use these details to reply to your enquiry.</small>
+    </form>
+  </div>
 
   <div class="hero">
     <span class="tag">Custom apparel · Try it live</span>
@@ -448,6 +499,62 @@
     window.addEventListener('scroll', () => nb.classList.toggle('scrolled', scrollY > 60));
     hb.addEventListener('click', () => { hb.classList.toggle('open'); nl.classList.toggle('open'); });
     nl.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { hb.classList.remove('open'); nl.classList.remove('open'); }));
+  })();
+</script>
+<script>
+  // 25-12: the first edit is free; the next edit opens a popup asking the visitor's details (+ a quick check) – saved as a
+  // Sales lead (source Website) in TRANCZ OPS; then designing goes on. Remembered for 30 days on this browser.
+  (function () {
+    const API = 'https://scgzkihxgvelfwzmopil.supabase.co/rest/v1/rpc/web_contact_lead';
+    const KEY = 'sb_publishable_MHLq-tSP_JIZX-cGICvMQQ_tvKXwqZg';
+    const $l = (id) => document.getElementById(id);
+    const box = $l('lead'), f = $l('ld-form'), err = $l('ld-err'), go = $l('ld-go');
+    const val = (id) => ($l(id).value || '').trim();
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('tz_tee_lead') || 'null'); } catch (e) { saved = null; }
+    let unlocked = !!(saved && saved.at && Date.now() - saved.at < 30 * 86400000);
+    const fill = (d) => { const set = (id, v) => { const el = $l(id); if (el && v && !el.value) el.value = v; }; set('q-name', [d.first, d.last].filter(Boolean).join(' ')); set('q-co', d.brand); };
+    if (unlocked) fill(saved);
+    // quick check (a sum) – a new one each time the popup opens or the answer is wrong
+    let ans = 0;
+    const newQ = () => { const a = 2 + Math.floor(Math.random() * 8), b = 1 + Math.floor(Math.random() * 9); ans = a + b; $l('ld-q').textContent = a + ' + ' + b + ' = ?'; $l('ld-cap').value = ''; };
+    const open = () => { newQ(); err.textContent = ''; box.classList.add('on'); setTimeout(() => $l('ld-first').focus(), 30); };
+    const close = () => box.classList.remove('on');
+    $l('ld-x').onclick = close;
+    box.addEventListener('mousedown', (e) => { if (e.target === box) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('on')) close(); });
+    // what counts as an edit: colours, fabric, logo, text, the selected item's buttons / size, fabric size / rib
+    const EDIT = '#sw-body button, #sw-rib button, .sw label.pick, .drop, #txt-add, #fab-clear, #fab-rib, #sel [data-a], #sel-size, #fab-scale';
+    let edits = 0;
+    const gate = (e) => {
+      if (unlocked || box.contains(e.target)) return;
+      const t = e.target.closest && e.target.closest(EDIT);
+      if (!t) return;
+      if (e.type === 'click' && t.matches('#sel-size, #fab-scale')) return;   // sliders count on pointerdown only
+      if (edits === 0) { edits = 1; return; }
+      e.preventDefault(); e.stopImmediatePropagation(); open();
+    };
+    document.addEventListener('click', gate, true);
+    document.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('#sel-size, #fab-scale'); if (t) gate(e); }, true);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const d = { kind: 'tee', first: val('ld-first'), last: val('ld-last'), phone: val('ld-phone'), email: val('ld-email'), brand: val('ld-brand'), message: val('ld-msg'), hp: val('ld-hp') };
+      const digits = d.phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+      if (d.first.length < 2) { err.textContent = 'Please write your first name.'; return; }
+      if (!/^[6-9]\d{9}$/.test(digits)) { err.textContent = 'Please write a valid 10-digit WhatsApp number.'; return; }
+      if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { err.textContent = 'Please check your email.'; return; }
+      if (Number(val('ld-cap')) !== ans) { err.textContent = 'Quick check answer is not right – try this one.'; newQ(); return; }
+      err.textContent = ''; go.disabled = true; go.textContent = 'Please wait…';
+      try {
+        const r = await fetch(API, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: d }) });
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'Could not save – please try again.'); }
+        try { localStorage.setItem('tz_tee_lead', JSON.stringify({ first: d.first, last: d.last, brand: d.brand, at: Date.now() })); } catch (e2) { /* private mode */ }
+        unlocked = true; fill(d); close();
+      } catch (e3) {
+        err.textContent = (e3 && e3.message && !/fetch/i.test(e3.message)) ? e3.message : 'No internet? Please try again.';
+      }
+      go.disabled = false; go.textContent = 'Continue designing';
+    });
   })();
 </script>
 </body>
