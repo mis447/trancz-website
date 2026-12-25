@@ -78,12 +78,6 @@
     --serif: 'Playfair Display', serif; --sans: 'Outfit', system-ui, sans-serif; --tr: all .3s cubic-bezier(.4,0,.2,1);
   }
   html, body { font-family: var(--sans); color: var(--body); }
-  .top { height: 64px; padding: 0 5%; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--line); gap: 2rem; }
-  .top .logo img { height: 29px; width: auto; display: block; }
-  .nav { display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0; align-items: center; }
-  .nav a { color: var(--body); text-decoration: none; font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; position: relative; }
-  .nav a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--nude); transition: var(--tr); }
-  .nav a:hover::after, .nav a.current::after { width: 100%; }
   .hero { max-width: 1200px; margin: 28px auto 6px; padding: 0 16px; }
   .hero .tag { display: inline-block; color: var(--nude); font-size: .68rem; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; margin-bottom: .5rem; }
   .hero h1 { font-family: var(--serif); font-size: clamp(1.8rem, 3.5vw, 2.6rem); color: var(--ink); font-weight: 700; line-height: 1.2; margin: 0 0 .4rem; }
@@ -112,29 +106,62 @@
   .thumbs img { border-radius: 0; background: var(--bg); }
   .toast { border-radius: 0; }
   .modal .box h3 { font-family: var(--serif); color: var(--ink); font-size: 1.5rem; }
-  .nav a, .top .btn { white-space: nowrap; }
-  @media (max-width: 1400px) { .nav { gap: 1.1rem; } .nav a { font-size: .7rem; letter-spacing: 1.1px; } }
-  @media (max-width: 1180px) { .nav { display: none; } }
-  @media (max-width: 860px) { .top { gap: 8px; padding: 0 12px; height: 56px; } .top .logo img { height: 22px; } .top .btn { padding: .5rem .7rem; font-size: .62rem; letter-spacing: 1px; } .hero { margin-top: 16px; } }
+
+  /* ---- header exactly as on trancz.com (fixed, 64px → 56px on scroll, hamburger on phones) ---- */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 64px; padding: 0 5%; display: flex; align-items: center; justify-content: space-between; transition: var(--tr); background: #FFFFFF; border-bottom: 1px solid var(--line); }
+  nav.scrolled { height: 56px; }
+  .nav-logo { display: flex; align-items: center; height: 100%; text-decoration: none; }
+  .nav-logo img { height: 29px; width: auto; display: block; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; margin: 0; padding: 0; }
+  .nav-links a { color: var(--body); text-decoration: none; font-size: .8rem; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase; transition: var(--tr); position: relative; white-space: nowrap; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--nude); transition: var(--tr); }
+  .nav-links a:hover, .nav-links a.current { color: var(--ink); }
+  .nav-links a:hover::after, .nav-links a.current::after { width: 100%; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; }
+  .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--ink); transition: var(--tr); }
+  @media (max-width: 1100px) {
+    .nav-links { display: none; }
+    .nav-links.open { display: flex; flex-direction: column; position: fixed; inset: 0; background: #fff; align-items: center; justify-content: center; gap: 2.5rem; z-index: 1000; }
+    .nav-links.open a { font-size: 1rem; }
+    .hamburger { display: flex; }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px, -5px); }
+  }
+  @media (max-width: 580px) { .nav-logo img { height: 22px; } }
+  body { padding-top: 64px; }
+
+  /* ---- laptop: the whole tool fits one screen – no page scroll ---- */
+  .hero { margin: 14px auto 10px; }
+  .hero .tag { margin-bottom: .2rem; }
+  .hero h1 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin: 0 0 .15rem; }
+  .hero p { font-size: .88rem; }
+  .foot .btn { padding-left: .6rem; padding-right: .6rem; }
+  @media (min-width: 861px) {
+    html, body { height: 100%; overflow: hidden; }
+    .wrap { height: calc(100vh - 64px - 118px); margin: 0 auto; }
+    .stage { height: 100%; min-height: 0; padding: 50px 14px 14px; }
+    canvas#c { width: auto; height: 100%; max-width: 100%; max-height: 100%; aspect-ratio: 1199 / 1312; }
+    .panel { max-height: 100%; overflow-y: auto; }
+  }
+  @media (max-width: 860px) { .hero { margin-top: 12px; } }
 </style>
 </head>
 <body>
-  <div class="top">
-    <a class="logo" href="../index.html" aria-label="Trancz Fashion – Home"><img src="../logo.png" alt="Trancz Fashion"></a>
-    <span class="sp"></span>
-    <ul class="nav">
+  <nav id="navbar">
+    <a href="../index.html" class="nav-logo" aria-label="Trancz Fashion - Home"><img src="../logo.png" alt="Trancz Fashion"></a>
+    <ul class="nav-links" id="navLinks">
       <li><a href="../index.html">Home</a></li>
       <li><a href="../services.html">Services</a></li>
       <li><a href="../corporate.html">Corporate Gifting</a></li>
       <li><a href="../gallery.html">Gallery</a></li>
-      <li><a class="current" href="#">Design Your Tee</a></li>
+      <li><a href="./" class="current">Design Your Tee</a></li>
       <li><a href="../contact.html">Contact Us</a></li>
       <li><a href="../faq.html">FAQ</a></li>
       <li><a href="../careers.html">Careers</a></li>
     </ul>
-    <button class="btn" id="dl">Download</button>
-    <button class="btn primary" id="quote">Get quote</button>
-  </div>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </nav>
 
   <div class="hero">
     <span class="tag">Custom apparel · Try it live</span>
@@ -192,7 +219,7 @@
         </div>
       </div>
 
-      <div class="foot"><button class="btn" id="reset">Start over</button><button class="btn primary" id="quote2">Get quote</button></div>
+      <div class="foot"><button class="btn" id="reset">Start over</button><button class="btn" id="dl">Download</button><button class="btn primary" id="quote2">Get quote</button></div>
     </div>
   </div>
 
@@ -398,7 +425,7 @@
   async function download() { const a = document.createElement('a'); a.href = await snapshot(); a.download = `trancz-${st.style === 'polo' ? 'polo' : 'round-neck'}-design.png`; a.click(); }
   $('#dl').onclick = download;
   const openQ = () => $('#qm').classList.add('on');
-  $('#quote').onclick = openQ; $('#quote2').onclick = openQ; $('#q-cancel').onclick = () => $('#qm').classList.remove('on');
+  [$('#quote'), $('#quote2')].forEach((b) => { if (b) b.onclick = openQ; }); $('#q-cancel').onclick = () => $('#qm').classList.remove('on');
   $('#q-send').onclick = async () => {
     const v = (id) => $(id).value.trim();
     if (!v('#q-name')) return toast('Please add your name');
@@ -414,6 +441,14 @@
 
   refreshSw(); render(); ['tee_back', 'polo', 'polo_back'].forEach((k) => assets(k).catch(() => {}));
 })();
+</script>
+<script>
+  (function () {
+    const nb = document.getElementById('navbar'), hb = document.getElementById('hamburger'), nl = document.getElementById('navLinks');
+    window.addEventListener('scroll', () => nb.classList.toggle('scrolled', scrollY > 60));
+    hb.addEventListener('click', () => { hb.classList.toggle('open'); nl.classList.toggle('open'); });
+    nl.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { hb.classList.remove('open'); nl.classList.remove('open'); }));
+  })();
 </script>
 </body>
 </html>
