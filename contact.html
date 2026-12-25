@@ -163,6 +163,7 @@
 .form-group textarea{resize:vertical;min-height:100px}
 .form-submit{background:var(--black);color:var(--white);padding:.85rem 2.5rem;border:none;font-family:var(--font-sans);font-size:.8rem;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:var(--tr);width:100%;margin-top:.5rem}
 .form-submit:hover{background:var(--nude);color:var(--black)}
+.form-error{color:#b4232a;font-size:.85rem;min-height:1.1em;margin:-.2rem 0 .6rem}
 .form-success{display:none;background:rgba(100,150,80,.08);border:1px solid rgba(100,150,80,.25);color:#3a6020;padding:.9rem 1rem;font-size:.85rem;margin-top:.8rem}
 .map-section{background:var(--stone);padding:2rem 5%}
 .map-inner{max-width:1200px;margin:0 auto}
@@ -241,16 +242,19 @@
         <div class="form-title">Send a Message</div>
         <form id="contactForm" novalidate>
           <div class="form-row">
-            <div class="form-group"><label>First Name *</label><input type="text" required/></div>
-            <div class="form-group"><label>Last Name</label><input type="text"/></div>
+            <div class="form-group"><label>First Name *</label><input type="text" id="cf-first" autocomplete="given-name" maxlength="40" required/></div>
+            <div class="form-group"><label>Last Name</label><input type="text" id="cf-last" autocomplete="family-name" maxlength="40"/></div>
           </div>
-          <div class="form-group"><label>Email *</label><input type="email" required/></div>
-          <div class="form-group"><label>Phone / WhatsApp</label><input type="tel" ></div>
-          <div class="form-group"><label>Brand / Company</label><input type="text" /></div>
+          <div class="form-group"><label>Email</label><input type="email" id="cf-email" autocomplete="email" maxlength="120"/></div>
+          <div class="form-group"><label>Phone / WhatsApp *</label><input type="tel" id="cf-phone" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile" required></div>
+          <div class="form-group"><label>Brand / Company</label><input type="text" id="cf-brand" autocomplete="organization" maxlength="120"/></div>
           <div class="form-row">
           </div>
-          <div class="form-group"><label>Your Message</label><textarea placeholder="Tell us about your project — product type, fabric preferences, timeline, special requirements..."></textarea></div>
-          <button type="submit" class="form-submit">Send Message</button>
+          <div class="form-group"><label>Your Message</label><textarea id="cf-msg" maxlength="2000" placeholder="Tell us about your project — product type, fabric preferences, timeline, special requirements..."></textarea></div>
+          <div class="form-group" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Website</label><input id="cf-hp" tabindex="-1" autocomplete="off"/></div>
+          <div class="form-group"><label>Quick check *</label><div style="display:flex;align-items:center;gap:.8rem"><b id="cf-q" style="font-family:var(--font-serif);font-size:1.05rem;color:var(--black);white-space:nowrap">3 + 4 = ?</b><input id="cf-cap" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Answer" style="max-width:120px"/></div></div>
+          <div class="form-error" id="formError"></div>
+          <button type="submit" class="form-submit" id="cf-send">Send Message</button>
           <div class="form-success" id="formSuccess">&#10003; Your message has been received. We will respond within 24 hours.</div>
         </form>
       </div>
@@ -300,4 +304,36 @@
 <style>
   @media(max-width:780px){.faq-layout{grid-template-columns:1fr!important;gap:3rem}}
 </style>
+<script>
+  // Send a Message → Sales lead in TRANCZ OPS (source Website, migration 536)
+  (function () {
+    const f = document.getElementById('contactForm'); if (!f) return;
+    const API = 'https://scgzkihxgvelfwzmopil.supabase.co/rest/v1/rpc/web_contact_lead';
+    const KEY = 'sb_publishable_MHLq-tSP_JIZX-cGICvMQQ_tvKXwqZg';
+    const v = (id) => (document.getElementById(id).value || '').trim();
+    const err = document.getElementById('formError'), ok = document.getElementById('formSuccess'), btn = document.getElementById('cf-send');
+    let ans = 0;
+    const newQ = () => { const a = 2 + Math.floor(Math.random() * 8), b = 1 + Math.floor(Math.random() * 9); ans = a + b; document.getElementById('cf-q').textContent = a + ' + ' + b + ' = ?'; document.getElementById('cf-cap').value = ''; };
+    newQ();
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const d = { first: v('cf-first'), last: v('cf-last'), email: v('cf-email'), phone: v('cf-phone'), brand: v('cf-brand'), message: v('cf-msg'), hp: v('cf-hp') };
+      const digits = d.phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+      ok.style.display = 'none';
+      if (d.first.length < 2) { err.textContent = 'Please write your first name.'; return; }
+      if (!/^[6-9]\d{9}$/.test(digits)) { err.textContent = 'Please write a valid 10-digit phone / WhatsApp number.'; return; }
+      if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { err.textContent = 'Please check your email.'; return; }
+      if (Number(v('cf-cap')) !== ans) { err.textContent = 'Quick check answer is not right – try this one.'; newQ(); return; }
+      err.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const r = await fetch(API, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: d }) });
+        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'Could not send – please try again.'); }
+        f.reset(); newQ(); ok.style.display = 'block';
+      } catch (e2) {
+        err.textContent = (e2 && e2.message && !/fetch/i.test(e2.message)) ? e2.message : 'No internet? Please try again, or WhatsApp us.';
+      }
+      btn.disabled = false; btn.textContent = 'Send Message';
+    });
+  })();
+</script>
 </body></html>
